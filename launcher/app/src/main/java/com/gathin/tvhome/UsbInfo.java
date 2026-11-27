@@ -36,7 +36,7 @@ final class UsbInfo {
     }
 
     static final class Info {
-        String genres = "", runtime = "", director = "", episodeName = "", episodeStory = "";
+        String genres = "", runtime = "", director = "", writers = "", episodeName = "", episodeStory = "";
         double rating;
         final List<Person> cast = new ArrayList<>();
     }
@@ -69,6 +69,7 @@ final class UsbInfo {
         JSONObject credits = o.optJSONObject("credits");
         if (credits != null) {
             info.director = directors(credits.optJSONArray("crew"));
+            info.writers = writers(credits.optJSONArray("crew"));
             addCast(credits.optJSONArray("cast"), info.cast, false);
         }
         return info;
@@ -95,6 +96,7 @@ final class UsbInfo {
                 if (e.optDouble("vote_average", 0) > 0) info.rating = e.optDouble("vote_average", 0);
                 String dir2 = directors(e.optJSONArray("crew"));
                 if (!dir2.isEmpty()) info.director = dir2;
+                info.writers = writers(e.optJSONArray("crew"));
                 // The episode's guest stars after the regulars, while there's room
                 List<Person> guests = new ArrayList<>();
                 addCast(e.optJSONArray("guest_stars"), guests, false);
@@ -138,6 +140,19 @@ final class UsbInfo {
             }
         }
         return String.join(", ", names.subList(0, Math.min(2, names.size())));
+    }
+
+    /** Screenplay and writer credits (up to 3 names), for the USB screen's "Written by" line. */
+    private static String writers(JSONArray crew) {
+        List<String> names = new ArrayList<>();
+        for (int i = 0; crew != null && i < crew.length(); i++) {
+            JSONObject c = crew.optJSONObject(i);
+            if (c == null) continue;
+            String job = c.optString("job");
+            boolean writer = job.equals("Screenplay") || job.equals("Writer") || job.equals("Teleplay");
+            if (writer && !names.contains(c.optString("name"))) names.add(c.optString("name"));
+        }
+        return String.join(", ", names.subList(0, Math.min(3, names.size())));
     }
 
     private static String genres(JSONObject o) {

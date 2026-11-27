@@ -68,7 +68,8 @@ public class UsbActivity extends Activity {
         boolean nextEpisode;                     // Continue watching: the episode after one you finished
     }
 
-    private TextView heroTitle, heroMeta, heroStatus, heroOverview;
+    private TextView heroTitle, heroMeta, heroStatus, heroOverview, heroCredits;
+    private CreditsPanel credits;
     private android.widget.LinearLayout heroCast;
     private Runnable pendingInfo;
     /** Cast and details already loaded this visit, by TMDB id and episode. */
@@ -100,6 +101,7 @@ public class UsbActivity extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             handler.removeCallbacks(rescan);
+            CreditsPanel.driveChanged();
             handler.postDelayed(rescan, 1500);   // give the media index a moment to see the files
         }
     };
@@ -115,9 +117,11 @@ public class UsbActivity extends Activity {
         heroStatus = findViewById(R.id.heroStatus);
         heroOverview = findViewById(R.id.heroOverview);
         heroCast = findViewById(R.id.heroCast);
+        heroCredits = findViewById(R.id.heroCredits);
         backdrop = findViewById(R.id.backdrop);
         rows = findViewById(R.id.rows);
         token = getString(R.string.tmdb_token).trim();
+        credits = new CreditsPanel(this, token);
         if (HttpResponseCache.getInstalled() == null) {
             try {
                 HttpResponseCache.install(new File(getCacheDir(), "http-usb"), 12L * 1024 * 1024);
@@ -344,6 +348,12 @@ public class UsbActivity extends Activity {
         }
     }
 
+    @Override
+    public void onBackPressed() {
+        if (credits != null && credits.back()) return;   // Back inside the Details page first
+        super.onBackPressed();
+    }
+
     // ---- the focused title -----------------------------------------------------------------------
 
     private void showHero(Tile t) {
@@ -381,6 +391,7 @@ public class UsbActivity extends Activity {
         // Cast and the episode's own story: after the focus settles, like the backdrop
         handler.removeCallbacks(pendingInfo);
         heroCast.removeAllViews();
+        heroCredits.setText("");
         if (m != null) {
             final boolean single = t.episodes == null && v.isEpisode();
             final String key = m.id + ":" + (single ? v.season + "x" + v.episode : "");
@@ -412,6 +423,11 @@ public class UsbActivity extends Activity {
     /** The focused title's cast (up to 4 faces and names) and, for an episode, its own story. */
     private void showInfo(Tile t, UsbInfo.Info info, boolean single) {
         if (single && !info.episodeStory.isEmpty()) heroOverview.setText(info.episodeStory);
+        List<String> by = new ArrayList<>();
+        boolean series = t.episodes != null || (!single && t.video.isEpisode());
+        if (!info.director.isEmpty()) by.add((series ? "Created by " : "Directed by ") + info.director);
+        if (!info.writers.isEmpty() && !series) by.add("Written by " + info.writers);
+        heroCredits.setText(String.join("  \u00b7  ", by));
         heroCast.removeAllViews();
         float d = getResources().getDisplayMetrics().density;
         int face = Math.round(30 * d);
@@ -553,6 +569,11 @@ public class UsbActivity extends Activity {
         if (t.episodes != null) {
             labels.add(getString(R.string.usb_episodes, t.episodes.size()));
             actions.add(() -> chooseEpisode(t));
+        }
+        Trending.Item m = v.match;
+        if (m != null && m.id > 0) {
+            labels.add(getString(R.string.details_credits));
+            actions.add(() -> credits.openFilm(m.kind, m.id));
         }
         labels.add(getString(R.string.usb_play_start));
         actions.add(() -> play(v, 0));

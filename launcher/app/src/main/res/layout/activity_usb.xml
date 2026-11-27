@@ -100,6 +100,19 @@
             android:textSize="14sp"
             android:fontFamily="@font/inter" />
 
+        <!-- "Directed by ... / Written by ..." (UsbActivity.showInfo). Keeps its height when empty. -->
+        <TextView
+            android:id="@+id/heroCredits"
+            android:layout_width="match_parent"
+            android:layout_height="20dp"
+            android:layout_marginTop="6dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="#E6FFFFFF"
+            android:textSize="13sp"
+            android:fontFamily="@font/inter"
+            android:fontVariationSettings="'wght' 600" />
+
         <!-- Cast: round TMDB photos with names, filled in code (UsbActivity.showCast). Keeps its height when empty
              so the rows below don't jump. -->
         <LinearLayout

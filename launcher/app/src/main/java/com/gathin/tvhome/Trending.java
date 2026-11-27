@@ -325,14 +325,23 @@ final class Trending {
         image("w185", path, done);
     }
 
+    /** A studio or network logo for the Details page: kept with its transparency (logos are drawn on a light chip). */
+    static void companyLogo(String path, Consumer<Bitmap> done) {
+        image("w185", path, done, true);
+    }
+
     private static void image(String size, String path, Consumer<Bitmap> done) {
+        image(size, path, done, false);
+    }
+
+    private static void image(String size, String path, Consumer<Bitmap> done, boolean alpha) {
         IO.execute(() -> {
             Bitmap b = null;
             for (String host : IMAGE_HOSTS) {
                 try {
                     byte[] bytes = download(host + size + path, false, null);
                     BitmapFactory.Options o = new BitmapFactory.Options();
-                    o.inPreferredConfig = Bitmap.Config.RGB_565;
+                    o.inPreferredConfig = alpha ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
                     b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
                     if (b != null) break;
                 } catch (IOException e) {

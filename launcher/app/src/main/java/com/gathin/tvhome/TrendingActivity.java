@@ -69,6 +69,7 @@ public class TrendingActivity extends Activity {
     private Trending.Item current;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable pendingDetails;
+    private CreditsPanel credits;
     private final Map<String, Trending.Details> details = new HashMap<>();
     // Posters in memory while the screen is open: at most 8 MB (about 80 posters), dropped on close.
     private final LruCache<String, Bitmap> posters = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
@@ -100,6 +101,7 @@ public class TrendingActivity extends Activity {
         }
 
         token = getString(R.string.tmdb_token).trim();
+        credits = new CreditsPanel(this, token);
         if (token.isEmpty()) {
             heroTitle.setText(R.string.trending_no_key);
             return;
@@ -333,6 +335,8 @@ public class TrendingActivity extends Activity {
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         List<String> opened = new ArrayList<>();
+        labels.add(getString(R.string.details_credits));
+        actions.add(() -> credits.openFilm(it.kind, it.id));
         List<Trending.Provider> watchable = new ArrayList<>(d.stream);
         watchable.addAll(d.free);
         for (Trending.Provider p : watchable) {
@@ -363,6 +367,12 @@ public class TrendingActivity extends Activity {
                 .setTitle(it.title)
                 .setItems(labels.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
                 .show();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (credits != null && credits.back()) return;   // Back inside the Details page first
+        super.onBackPressed();
     }
 
     private Intent launchIntent(String pkg) {
