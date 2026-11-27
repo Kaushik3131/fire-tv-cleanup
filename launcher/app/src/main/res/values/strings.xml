@@ -18,6 +18,7 @@
     <string name="offline">Offline</string>
     <string name="no_internet">No internet</string>
     <string name="home_redirect_label">Home screen</string>
+    <string name="now_playing_label">Phone remote: Now Playing</string>
     <string name="screensaver_label">Manhattan</string>
     <!-- Names of the built-in photo (bg_morning by day, bg_night otherwise), under the top-right buttons. -->
     <string name="builtin_caption_day">Skyline over the water</string>

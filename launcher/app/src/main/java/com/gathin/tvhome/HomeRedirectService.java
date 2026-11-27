@@ -303,9 +303,28 @@ public class HomeRedirectService extends AccessibilityService {
         return false;
     }
 
+    // ---- phone remote --------------------------------------------------------------------------------
+    // Keeps Tailscale on (it doesn't come back by itself after a restart), so the phone can reach the TV from
+    // outside the home; and lends this service's right to open screens over other apps (see NowPlayingService).
+
+    private static final long TAILNET_CHECK_MS = 3 * 60_000;
+    private final Runnable tailnetCheck = new Runnable() {
+        @Override
+        public void run() {
+            Tailnet.keepConnected(HomeRedirectService.this);
+            handler.postDelayed(this, TAILNET_CHECK_MS);
+        }
+    };
+
+    /** This service as a Context for starting activities over other apps, or null when it isn't running. */
+    static Context context() {
+        return instance;
+    }
+
     @Override
     protected void onServiceConnected() {
         instance = this;
+        handler.postDelayed(tailnetCheck, 15_000);   // give Wi-Fi a moment after boot
         IntentFilter f = new IntentFilter(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION);
         f.addAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION);
         registerReceiver(audioSessions, f);
@@ -322,6 +341,7 @@ public class HomeRedirectService extends AccessibilityService {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(sleep);
+        handler.removeCallbacks(tailnetCheck);
         sleepAt = 0;
         try {
             unregisterReceiver(audioSessions);

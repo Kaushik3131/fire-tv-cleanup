@@ -129,6 +129,32 @@
             </intent-filter>
         </receiver>
 
+        <!-- Phone remote: what is playing (media sessions are only readable by a notification listener; it never
+             reads notifications) and the small server the paired phone reaches over Tailscale. Allowed over adb
+             once: cmd notification allow_listener com.gathin.tvhome/com.gathin.tvhome.NowPlayingService -->
+        <service
+            android:name=".NowPlayingService"
+            android:exported="true"
+            android:label="@string/now_playing_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- The phone's full-screen warning (or pairing code) over whatever is playing. Its own task, so closing it
+             goes straight back to the paused video. Not exported. -->
+        <activity
+            android:name=".WarningActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TvHome"
+            android:taskAffinity="com.gathin.tvhome.warning"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
+            android:screenOrientation="landscape" />
+
         <!-- Opens this launcher whenever Amazon's home screen comes up. Enabled over adb, see the class. -->
         <service
             android:name=".HomeRedirectService"

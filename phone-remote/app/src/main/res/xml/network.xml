@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV is reached by IP address (home Wi-Fi, which can change, and Tailscale), so cleartext can't be limited
+     to a domain. Only the TV's DIAL and Now Playing requests use plain HTTP; YouTube lookups use HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
